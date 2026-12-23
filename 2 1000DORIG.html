@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1000Доріг — Автосервіс у місті Умань</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              yellow: '#f5b700',
+              amber: '#e0a200',
+              dark: '#0a0a0a',
+              card: '#121212',
+              border: '#262626'
+            }
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    /* Патерн металевої перфорованої сітки */
+    .bg-mesh {
+      background-color: #0a0a0a;
+      background-image: radial-gradient(#1f1f1f 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+    /* Сотовий візерунок */
+    .bg-honeycomb {
+      background-color: #0d0d0d;
+      background-image:
+        linear-gradient(30deg, #171717 12%, transparent 12.5%, transparent 87%, #171717 87.5%, #171717),
+        linear-gradient(150deg, #171717 12%, transparent 12.5%, transparent 87%, #171717 87.5%, #171717),
+        linear-gradient(30deg, #171717 12%, transparent 12.5%, transparent 87%, #171717 87.5%, #171717),
+        linear-gradient(150deg, #171717 12%, transparent 12.5%, transparent 87%, #171717 87.5%, #171717),
+        linear-gradient(60deg, #1c1c1c 25%, transparent 25.5%, transparent 75%, #1c1c1c 75%, #1c1c1c),
+        linear-gradient(60deg, #1c1c1c 25%, transparent 25.5%, transparent 75%, #1c1c1c 75%, #1c1c1c);
+      background-size: 40px 70px;
+      background-position: 0 0, 0 0, 20px 35px, 20px 35px, 0 0, 20px 35px;
+    }
+    /* Пунктир для прайс-листа */
+    .price-dots {
+      flex-grow: 1;
+      border-bottom: 1px dotted #525252;
+      margin: 0 10px 6px 10px;
+      min-width: 20px;
+    }
+    /* Анімація переходу вкладок */
+    .page-section {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Підсвітка поля після вибору послуги */
+    @keyframes highlightField {
+      0% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0.8); border-color: #f5b700; }
+      70% { box-shadow: 0 0 0 10px rgba(245, 183, 0, 0); border-color: #f5b700; }
+      100% { box-shadow: 0 0 0 0 rgba(245, 183, 0, 0); }
+    }
+    .highlight-pulse {
+      animation: highlightField 1.2s ease-out;
+    }
+    /* Активний пункт навігації */
+    .nav-btn.active {
+      color: #f5b700;
+      border-bottom: 2px solid #f5b700;
+    }
+    .filter-btn.active {
+      background-color: #f5b700;
+      color: #0a0a0a;
+      border-color: #f5b700;
+    }
+  </style>
+</head>
+<body class="bg-mesh min-h-screen flex flex-col">
+
+  <!-- ХЕДЕР -->
+  <header class="sticky top-0 z-50 bg-black/95 backdrop-blur border-b-2 border-brand-yellow shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Логотип "1000Доріг" (клік повертає на головну) -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2 group focus:outline-none" title="На головну">
+        <svg viewBox="0 0 260 56" class="h-11 w-auto transition-transform group-hover:scale-105">
+          <!-- Оцифрована "1" -->
+          <text x="6" y="42" fill="#f5b700" font-family="Montserrat, sans-serif" font-weight="900" font-size="40" font-style="italic">1</text>
+          <!-- 3 шини замість нулів -->
+          <g transform="translate(36, 9)">
+            <ellipse cx="11" cy="19" rx="9" ry="18" fill="none" stroke="#f5b700" stroke-width="4.5"/>
+            <line x1="6" y1="10" x2="16" y2="10" stroke="#f5b700" stroke-width="2"/>
+            <line x1="4" y1="19" x2="18" y2="19" stroke="#f5b700" stroke-width="2"/>
+            <line x1="6" y1="28" x2="16" y2="28" stroke="#f5b700" stroke-width="2"/>
+          </g>
+          <g transform="translate(56, 9)">
+            <ellipse cx="11" cy="19" rx="9" ry="18" fill="none" stroke="#f5b700" stroke-width="4.5"/>
+            <line x1="6" y1="10" x2="16" y2="10" stroke="#f5b700" stroke-width="2"/>
+            <line x1="4" y1="19" x2="18" y2="19" stroke="#f5b700" stroke-width="2"/>
+            <line x1="6" y1="28" x2="16" y2="28" stroke="#f5b700" stroke-width="2"/>
+          </g>
+          <g transform="translate(76, 9)">
+            <ellipse cx="11" cy="19" rx="9" ry="18" fill="none" stroke="#f5b700" stroke-width="4.5"/>
+            <line x1="6" y1="10" x2="16" y2="10" stroke="#f5b700" stroke-width="2"/>
+            <line x1="4" y1="19" x2="18" y2="19" stroke="#f5b700" stroke-width="2"/>
+            <line x1="6" y1="28" x2="16" y2="28" stroke="#f5b700" stroke-width="2"/>
+          </g>
+          <!-- Напис ДОРІГ -->
+          <rect x="102" y="13" width="122" height="30" rx="4" fill="#171717" stroke="#f5b700" stroke-width="1.5"/>
+          <text x="112" y="36" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="900" font-size="23" font-style="italic" letter-spacing="1">ДОРІГ</text>
+          <!-- Подвійна стрілка -->
+          <path d="M230 14 L242 28 L230 42" fill="none" stroke="#f5b700" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M242 14 L254 28 L242 42" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Десктоп навігація -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-bold uppercase tracking-wider">
+        <button onclick="navigateTo('products')" data-nav="products" class="nav-btn py-2 text-gray-300 hover:text-brand-yellow transition">Товари</button>
+        <button onclick="navigateTo('services')" data-nav="services" class="nav-btn py-2 text-gray-300 hover:text-brand-yellow transition">Послуги</button>
+        <button onclick="navigateTo('contacts')" data-nav="contacts" class="nav-btn py-2 text-gray-300 hover:text-brand-yellow transition">Контакти</button>
+        <button onclick="navigateTo('contacts')" class="bg-brand-yellow hover:bg-brand-amber text-black px-5 py-2.5 rounded font-extrabold transition shadow-md">
+          Записатися
+        </button>
+      </nav>
+
+      <!-- Кнопка мобільного меню -->
+      <button id="mobileMenuBtn" class="md:hidden text-brand-yellow p-2 focus:outline-none">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Мобільне меню -->
+    <div id="mobileMenu" class="hidden md:hidden bg-zinc-950 border-t border-zinc-800 px-4 py-4 space-y-3">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left py-2 text-gray-200 font-bold uppercase">Головна</button>
+      <button onclick="navigateTo('products'); toggleMobileMenu()" class="block w-full text-left py-2 text-gray-200 font-bold uppercase">Товари</button>
+      <button onclick="navigateTo('services'); toggleMobileMenu()" class="block w-full text-left py-2 text-gray-200 font-bold uppercase">Послуги</button>
+      <button onclick="navigateTo('contacts'); toggleMobileMenu()" class="block w-full text-left py-2 text-gray-200 font-bold uppercase">Контакти</button>
+    </div>
+  </header>
+
+  <!-- ГОЛОВНИЙ КОНТЕНТ -->
+  <main class="flex-grow">
+
+    <!-- ==================== СТОРІНКА: ГОЛОВНА ==================== -->
+    <section id="home" class="page-section active">
+      <!-- Hero блок із фото авто на підйомнику -->
+      <div class="relative min-h-[78vh] flex items-center bg-black overflow-hidden">
+        <!-- Фонове зображення -->
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1920&q=80');"></div>
+        <!-- Темний градієнт для контрасту -->
+        <div class="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/45"></div>
+        <!-- Жовтий акцент-кутик -->
+        <div class="hidden lg:block absolute right-0 top-0 bottom-0 w-2 bg-brand-yellow"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div class="max-w-2xl">
+            <span class="inline-block bg-brand-yellow text-black text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded mb-5">
+              м. Умань • вул. Залізняка, 1б та 10б
+            </span>
+            <h1 class="text-4xl sm:text-6xl font-black uppercase leading-tight mb-6">
+              Професійний автосервіс <span class="text-brand-yellow">1000Доріг</span>
+            </h1>
+            <p class="text-gray-300 text-lg mb-8 leading-relaxed">
+              Повний спектр ремонту та технічного обслуговування автомобілів: від швидкої діагностики ходової та заміни оливи до капітального ремонту двигунів. Чесні ціни, гарантія якості.
+            </p>
+            <div class="flex flex-wrap gap-4">
+              <button onclick="navigateTo('services')" class="bg-brand-yellow hover:bg-brand-amber text-black font-extrabold uppercase px-8 py-4 rounded transition shadow-lg">
+                Дивитись послуги та ціни
+              </button>
+              <button onclick="navigateTo('contacts')" class="border-2 border-brand-yellow text-brand-yellow hover:bg-brand-yellow hover:text-black font-extrabold uppercase px-8 py-4 rounded transition">
+                Записатися на СТО
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок переваг -->
+      <div class="bg-honeycomb border-t border-zinc-800 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-brand-card/90 border border-brand-border hover:border-brand-yellow p-7 rounded-lg transition">
+              <div class="text-brand-yellow text-3xl font-black mb-3">01</div>
+              <h3 class="text-xl font-bold uppercase mb-2">Точна діагностика</h3>
+              <p class="text-gray-400 text-sm">Комплексний огляд ходової частини, двигуна та перевірка авто перед покупкою.</p>
+            </div>
+            <div class="bg-brand-card/90 border border-brand-border hover:border-brand-yellow p-7 rounded-lg transition">
+              <div class="text-brand-yellow text-3xl font-black mb-3">02</div>
+              <h3 class="text-xl font-bold uppercase mb-2">Дві зручні локації</h3>
+              <p class="text-gray-400 text-sm">Працюємо в м. Умань за адресами вул. Залізняка 1б та вул. Залізняка 10б.</p>
+            </div>
+            <div class="bg-brand-card/90 border border-brand-border hover:border-brand-yellow p-7 rounded-lg transition">
+              <div class="text-brand-yellow text-3xl font-black mb-3">03</div>
+              <h3 class="text-xl font-bold uppercase mb-2">Запчастини в наявності</h3>
+              <p class="text-gray-400 text-sm">Підберемо оригінальні оливи, фільтри, колодки та комплектуючі під ваш автомобіль.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== СТОРІНКА: ПОСЛУГИ ==================== -->
+    <section id="services" class="page-section py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Заголовок із шевроном -->
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center gap-3 mb-2">
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+            <span class="text-brand-yellow text-xs font-bold uppercase tracking-widest">Прайс-лист</span>
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-black uppercase">Ціни на послуги</h2>
+          <p class="text-gray-400 text-sm mt-3">Натисніть на будь-яку послугу, щоб одразу перейти до запису</p>
+        </div>
+
+        <!-- Фільтр категорій -->
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10">
+          <button onclick="filterServices('all')" data-filter="all" class="filter-btn active px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">Всі</button>
+          <button onclick="filterServices('diagnostics')" data-filter="diagnostics" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">Діагностика</button>
+          <button onclick="filterServices('maintenance')" data-filter="maintenance" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">ТО</button>
+          <button onclick="filterServices('chassis')" data-filter="chassis" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">Ходова частина</button>
+          <button onclick="filterServices('brakes')" data-filter="brakes" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">Гальмівна система</button>
+          <button onclick="filterServices('timing')" data-filter="timing" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">ГРМ та зчеплення</button>
+          <button onclick="filterServices('engine')" data-filter="engine" class="filter-btn px-4 py-2 rounded border border-zinc-700 bg-zinc-900 text-sm font-bold uppercase transition">Двигун</button>
+        </div>
+
+        <!-- Контейнер для карток прайсу -->
+        <div id="servicesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== СТОРІНКА: ТОВАРИ ==================== -->
+    <section id="products" class="page-section py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <div class="inline-flex items-center gap-3 mb-2">
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+            <span class="text-brand-yellow text-xs font-bold uppercase tracking-widest">Автомагазин</span>
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-black uppercase">Товари та запчастини</h2>
+          <p class="text-gray-400 mt-3 max-w-xl mx-auto">Допоможемо підібрати все необхідне для вашого авто за VIN-кодом. Наявність та ціни уточнюйте у менеджера.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== СТОРІНКА: КОНТАКТИ ==================== -->
+    <section id="contacts" class="page-section py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <div class="inline-flex items-center gap-3 mb-2">
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+            <span class="text-brand-yellow text-xs font-bold uppercase tracking-widest">Зв'язок</span>
+            <span class="w-8 h-1 bg-brand-yellow"></span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-black uppercase">Контакти та запис</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          <!-- Адреси та телефони -->
+          <div class="space-y-6">
+            <div class="bg-brand-card border border-brand-border p-8 rounded-lg">
+              <h3 class="text-xl font-extrabold uppercase text-brand-yellow mb-4">Ми знаходимося за адресами:</h3>
+              <ul class="space-y-3 text-lg font-bold">
+                <li class="flex items-center gap-3">
+                  <span class="w-2.5 h-2.5 bg-brand-yellow rounded-full"></span>
+                  м. Умань, вул. Залізняка, 1б
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-2.5 h-2.5 bg-brand-yellow rounded-full"></span>
+                  м. Умань, вул. Залізняка, 10б
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-brand-card border border-brand-border p-8 rounded-lg">
+              <h3 class="text-xl font-extrabold uppercase text-brand-yellow mb-4">Телефони для довідок:</h3>
+              <div class="flex flex-col space-y-3 text-2xl font-black">
+                <a href="tel:+380674706568" class="hover:text-brand-yellow transition">+380 67 470 65 68</a>
+                <a href="tel:+380936891010" class="hover:text-brand-yellow transition">+380 93 689 10 10</a>
+                <a href="tel:+380678668086" class="hover:text-brand-yellow transition">+380 67 866 80 86</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Форма запису -->
+          <div id="bookingCard" class="bg-brand-card border-2 border-brand-yellow/60 p-8 rounded-lg">
+            <h3 class="text-2xl font-black uppercase mb-6">Записатися на сервіс</h3>
+            <form id="bookingForm" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Ваше ім'я</label>
+                <input type="text" required placeholder="Олександр" class="w-full bg-zinc-900 border border-zinc-700 focus:border-brand-yellow rounded px-4 py-3 text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Телефон</label>
+                <input type="tel" required placeholder="+380 XX XXX XX XX" class="w-full bg-zinc-900 border border-zinc-700 focus:border-brand-yellow rounded px-4 py-3 text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Локація</label>
+                <select class="w-full bg-zinc-900 border border-zinc-700 focus:border-brand-yellow rounded px-4 py-3 text-white outline-none">
+                  <option>м. Умань, вул. Залізняка, 1б</option>
+                  <option>м. Умань, вул. Залізняка, 10б</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Марка авто та обрана послуга</label>
+                <textarea id="bookingDetails" rows="3" placeholder="Наприклад: Skoda Octavia, заміна оливи та діагностика ходової" class="w-full bg-zinc-900 border border-zinc-700 focus:border-brand-yellow rounded px-4 py-3 text-white outline-none transition"></textarea>
+              </div>
+              <button type="submit" class="w-full bg-brand-yellow hover:bg-brand-amber text-black font-black uppercase py-3.5 rounded transition disabled:opacity-60">
+                Відправити заявку
+              </button>
+              <p id="formMessage" class="hidden text-green-400 text-sm font-bold text-center pt-2">
+                Заявку прийнято! Ми зателефонуємо вам найближчим часом.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ФУТЕР -->
+  <footer class="bg-black border-t border-zinc-800 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+      <div>© 2026 Автосервіс <span class="text-brand-yellow font-bold">1000Доріг</span>. м. Умань.</div>
+      <div>вул. Залізняка, 1б • вул. Залізняка, 10б</div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНЕ ВІКНО ДЛЯ ТОВАРІВ -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-brand-card border-2 border-brand-yellow rounded-lg max-w-md w-full p-6 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+      <h3 id="modalTitle" class="text-2xl font-black uppercase text-brand-yellow mb-2">Назва товару</h3>
+      <p id="modalDesc" class="text-gray-300 text-sm mb-5"></p>
+      <p class="text-xs uppercase font-bold text-gray-400 mb-3">Уточніть наявність за телефоном:</p>
+      <div class="flex flex-col space-y-2 text-lg font-extrabold mb-5">
+        <a href="tel:+380674706568" class="text-white hover:text-brand-yellow">+380 67 470 65 68</a>
+        <a href="tel:+380936891010" class="text-white hover:text-brand-yellow">+380 93 689 10 10</a>
+        <a href="tel:+380678668086" class="text-white hover:text-brand-yellow">+380 67 866 80 86</a>
+      </div>
+      <button onclick="closeModal()" class="w-full bg-brand-yellow text-black font-bold uppercase py-2.5 rounded">Закрити</button>
+    </div>
+  </div>
+
+  <!-- СКРИПТИ -->
+  <script>
+    // Навігація SPA
+    function navigateTo(pageId, skipScroll = false) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === pageId);
+      });
+      if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Перехід на запис із підставленою послугою
+    function bookService(serviceName, price) {
+      navigateTo('contacts', true);
+      const detailsField = document.getElementById('bookingDetails');
+      const formMessage = document.getElementById('formMessage');
+      formMessage.classList.add('hidden');
+      detailsField.value = `Обрана послуга: ${serviceName} (${price})\nМарка та модель авто: `;
+      
+      // Плавна прокрутка до форми запису
+      const bookingCard = document.getElementById('bookingCard');
+      setTimeout(() => {
+        bookingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        detailsField.focus();
+        detailsField.classList.remove('highlight-pulse');
+        void detailsField.offsetWidth; // перезапуск анімації
+        detailsField.classList.add('highlight-pulse');
+      }, 50);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+    // Дані прайс-листа
+    const servicesData = [
+      {
+        category: 'diagnostics',
+        title: 'Діагностика',
+        items: [
+          ['Діагностика ходової частини', 'від 200 грн.'],
+          ['Комплексний огляд авто перед покупкою', 'від 1500 грн.'],
+          ['Замір компресії бензинового двигуна', 'від 150 грн.']
+        ]
+      },
+      {
+        category: 'maintenance',
+        title: 'Технічне обслуговування',
+        items: [
+          ['Заміна моторної оливи та фільтра оливи', 'від 300 грн.'],
+          ['Заміна повітряного фільтра', 'від 50 грн.'],
+          ['Заміна салонного фільтра', 'від 150 грн.'],
+          ['Заміна паливного фільтра', 'від 150 грн.'],
+          ['Заміна оливи МКПП', 'від 200 грн.'],
+          ['Заміна оливи АКПП', 'від 1500 грн. (часткова 600 грн.)'],
+          ['Заміна оливи роботизованої КПП', 'від 500 грн.'],
+          ['Заміна оливи переднього редуктора/моста', 'від 200 грн.'],
+          ['Заміна оливи заднього редуктора/моста', 'від 200 грн.'],
+          ['Заміна оливи роздаточної коробки', 'від 200 грн.'],
+          ['Заміна рідини ГКП', 'від 200 грн.'],
+          ['Заміна антифризу', 'від 200 грн.'],
+          ['Заміна гальмівної рідини', 'від 400 грн.'],
+          ['Заміна свічок запалювання (4 шт.)', 'від 200 грн.'],
+          ['Заміна свічок накалювання (дизель)', 'від 200 грн.'],
+          ['Зняття/установка стартера', 'від 400 грн.'],
+          ['Зняття/установка генератора', 'від 400 грн.']
+        ]
+      },
+      {
+        category: 'chassis',
+        title: 'Ремонт ходової частини',
+        items: [
+          ['Заміна переднього амортизатора', 'від 350 грн.'],
+          ['Заміна заднього амортизатора', 'від 150 грн.'],
+          ['Заміна опори амортизатора', 'від 100 грн.'],
+          ['Заміна пружини', 'від 100 грн.'],
+          ['Заміна важеля підвіски', 'від 200 грн.'],
+          ['Заміна стійки стабілізатора', 'від 200 грн.'],
+          ['Заміна втулок стабілізатора (комплект)', 'від 100 грн.'],
+          ['Заміна рульової тяги', 'від 350 грн.'],
+          ['Заміна рульового наконечника', 'від 150 грн.'],
+          ['Заміна шарової опори (болти)', 'від 200 грн.'],
+          ['Заміна шарової опори (пресування)', 'від 400 грн.'],
+          ['Заміна підшипника', 'від 350 грн.'],
+          ['Заміна ШРКШ/пильовика', 'від 400 грн.'],
+          ['Заміна сальника полуосі', 'від 200 грн.']
+        ]
+      },
+      {
+        category: 'brakes',
+        title: 'Ремонт гальмівної системи',
+        items: [
+          ['Заміна передніх гальмівних колодок', 'від 250 грн.'],
+          ['Заміна задніх гальмівних колодок', 'від 350 грн.'],
+          ['Заміна задніх барабанів/колодок', 'від 400 грн.'],
+          ['Заміна передніх гальмівних дисків', 'від 300 грн.'],
+          ['Заміна задніх гальмівних дисків', 'від 400 грн.'],
+          ['Регулювання ручного гальма', 'від 100 грн.'],
+          ['Заміна тросів ручного гальма (комплект)', 'від 300 грн.'],
+          ['Заміна гальмівного циліндра', 'від 300 грн.'],
+          ['Заміна гальмівного супорта', 'від 200 грн.'],
+          ['Заміна гальмівного шланга', 'від 150 грн.']
+        ]
+      },
+      {
+        category: 'timing',
+        title: 'Заміна ГРМ та зчеплення',
+        items: [
+          ['Заміна ременя ГРМ', 'від 3500 грн.'],
+          ['Заміна ціпка ГРМ', 'від 8000 грн.'],
+          ['Заміна ременя приводу', 'від 150 грн.'],
+          ['Заміна зчеплення МКПП', 'від 4000 грн.']
+        ]
+      },
+      {
+        category: 'engine',
+        title: 'Ремонт двигунів',
+        items: [
+          ['Заміна прокладки клапанної кришки', 'від 100 грн.'],
+          ['Регулювання клапанів', 'від 100 грн. (за 1 кл.)'],
+          ['Заміна піддона ДВЗ', 'від 600 грн.'],
+          ['Ремонт ГБЦ', 'Індивідуальний прорахунок'],
+          ['Капітальний ремонт ДВЗ', 'Індивідуальний прорахунок']
+        ]
+      }
+    ];
+
+    function renderServices(filter = 'all') {
+      const grid = document.getElementById('servicesGrid');
+      const filtered = filter === 'all' ? servicesData : servicesData.filter(s => s.category === filter);
+      grid.innerHTML = filtered.map(section => `
+        <div class="bg-brand-card border border-brand-border rounded-lg p-6 sm:p-8 shadow-md">
+          <h3 class="text-xl sm:text-2xl font-black uppercase text-brand-yellow border-b border-zinc-800 pb-3 mb-5">${section.title}</h3>
+          <ul class="space-y-1.5">
+            ${section.items.map(([name, price]) => {
+              const safeName = name.replace(/'/g, "\\'");
+              const safePrice = price.replace(/'/g, "\\'");
+              return `
+              <li onclick="bookService('${safeName}', '${safePrice}')" 
+                  title="Натисніть, щоб записатися на цю послугу"
+                  class="flex items-end text-sm sm:text-base p-2 -mx-2 rounded cursor-pointer hover:bg-brand-yellow/10 group transition">
+                <span class="text-gray-200 font-medium group-hover:text-brand-yellow transition">${name}</span>
+                <span class="price-dots group-hover:border-brand-yellow/60 transition"></span>
+                <span class="text-brand-yellow font-bold whitespace-nowrap">${price}</span>
+                <span class="ml-2 text-brand-yellow opacity-0 group-hover:opacity-100 transition text-xs font-extrabold hidden sm:inline">→ Запис</span>
+              </li>
+            `}).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function filterServices(category) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === category);
+      });
+      renderServices(category);
+    }
+
+    // Товари
+    const productsData = [
+      { title: 'Моторні оливи', desc: 'Синтетичні, напівсинтетичні та трансмісійні оливи провідних світових брендів.' },
+      { title: 'Фільтри', desc: 'Оливні, повітряні, салонні та паливні фільтри під будь-яку марку авто.' },
+      { title: 'Гальмівна система', desc: 'Гальмівні колодки, диски, барабани, шланги та гальмівні рідини.' },
+      { title: 'Комплекти ГРМ', desc: 'Ремені, ланцюги, ролики, натягувачі та водяні помпи.' },
+      { title: 'Деталі ходової', desc: 'Амортизатори, пружини, важелі, шарові опори, сайлентблоки та підшипники.' },
+      { title: 'Свічки та рідини', desc: 'Свічки запалювання й накалювання, антифриз, рідини ГКП та автохімія.' }
+    ];
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = productsData.map(p => `
+        <div class="bg-brand-card border border-brand-border hover:border-brand-yellow rounded-lg p-6 flex flex-col justify-between transition">
+          <div>
+            <h3 class="text-xl font-extrabold uppercase text-white mb-2">${p.title}</h3>
+            <p class="text-gray-400 text-sm mb-6">${p.desc}</p>
+          </div>
+          <button onclick="openModal('${p.title}', '${p.desc}')" class="w-full border border-brand-yellow text-brand-yellow hover:bg-brand-yellow hover:text-black font-bold uppercase text-sm py-2.5 rounded transition">
+            Уточнити наявність
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openModal(title, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    // Відправка заявки в Telegram-групу
+    document.getElementById('bookingForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const TOKEN = '9009171816:AAFUi8uCiHbcW6f4rCmX8KdDNpCIdDZaetQ'; // <-- Вставте сюди токен вашого бота
+      const CHAT_ID = '-5553009756';
+
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Відправляємо...';
+
+      const name = this.querySelector('input[type="text"]').value.trim();
+      const phone = this.querySelector('input[type="tel"]').value.trim();
+      const location = this.querySelector('select').value;
+      const details = document.getElementById('bookingDetails').value.trim();
+
+      const text = `🔧 <b>Нова заявка з сайту 1000Доріг!</b>\n\n` +
+                   `👤 <b>Ім'я:</b> ${name}\n` +
+                   `📞 <b>Телефон:</b> ${phone}\n` +
+                   `📍 <b>Локація:</b> ${location}\n` +
+                   `📝 <b>Деталі:</b> ${details || 'Не вказано'}`;
+
+      try {
+        const response = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: text,
+            parse_mode: 'HTML'
+          })
+        });
+
+        if (response.ok) {
+          document.getElementById('formMessage').classList.remove('hidden');
+          this.reset();
+        } else {
+          alert('Не вдалося відправити заявку. Перевірте правильність TOKEN або зателефонуйте нам.');
+        }
+      } catch (err) {
+        alert('Помилка з’єднання. Зателефонуйте нам, будь ласка.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+
+    // Ініціалізація
+    renderServices();
+    renderProducts();
+  </script>
+</body>
+</html>
